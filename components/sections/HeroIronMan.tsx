@@ -532,13 +532,13 @@ export default function HeroIronMan() {
           </div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={booted ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.9, delay: 0.4 }}
-            className="flex-1 w-full hidden sm:block"
+            initial={{ opacity: 0 }}
+            animate={booted ? { opacity: 1 } : {}}
+            transition={{ duration: 0.5 }}
+            className="flex-none lg:flex-1 w-full hidden sm:block"
             style={{ height: "min(60vh, 560px)" }}
           >
-            <HeroScene locked={locked} />
+            <HeroScene locked={locked} start={booted && !isTransitioning} />
           </motion.div>
         </div>
       </section>

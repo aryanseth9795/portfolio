@@ -313,6 +313,19 @@ section {
   box-shadow: var(--panel-highlight), var(--glow-soft);
 }
 
+/* Content that floats above a tilting panel. */
+.panel-interactive {
+  transform-style: preserve-3d;
+}
+.panel-lift {
+  transition: transform 0.45s var(--ease);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .panel-interactive:hover .panel-lift {
+    transform: translateZ(34px);
+  }
+}
+
 /* Cursor spotlight on interactive panels (--mx/--my set by Panel). */
 .panel-interactive::before {
   content: "";
@@ -505,9 +518,92 @@ section {
 
 @media (min-width: 940px) {
   .hero-grid {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-    gap: 64px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 32px;
   }
+}
+
+/* ─── 3D stack (default hero) ─── */
+
+.hero-aside-stack {
+  display: none;
+}
+@media (min-width: 940px) {
+  .hero-aside[data-webgl="true"] .hero-aside-card {
+    display: none;
+  }
+  .hero-aside[data-webgl="true"] .hero-aside-stack {
+    display: block;
+    position: relative;
+    height: min(74vh, 640px);
+  }
+}
+.stack-scene {
+  position: absolute;
+  /* Borrow a little page margin on the right, but only where there is some. */
+  inset: 0 clamp(-40px, calc((1200px - 100vw) / 2), 0px) 0 -32px;
+  cursor: grab;
+  user-select: none;
+  /* Horizontal drags turn the stack; vertical ones still scroll. */
+  touch-action: pan-y;
+  background: radial-gradient(
+    ellipse 38% 44% at 40% 52%,
+    rgba(99, 102, 241, 0.16),
+    transparent
+  );
+}
+.stack-scene:active {
+  cursor: grabbing;
+}
+.stack-label {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  /* Matches LABEL_PX in StackScene. */
+  width: 200px;
+  padding: 8px 0 8px 30px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  transition: opacity 0.3s;
+  animation: stack-label-in 0.6s var(--ease) 1.1s both;
+}
+@keyframes stack-label-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+/* Leader line from the layer to its name. */
+.stack-label::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20px;
+  width: 20px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+.stack-label strong {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  transition: color 0.25s;
+}
+.stack-label span {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+.stack-label[data-state="on"] strong {
+  color: var(--accent-2);
+}
+.stack-label[data-state="off"] strong,
+.stack-label[data-state="off"] span {
+  opacity: 0.45;
 }
 
 /* Ambient depth behind the hero so the composition has a center of gravity. */
@@ -707,6 +803,324 @@ section {
 }
 [data-mode="ironman"] .project-card:hover .project-thumb::after {
   opacity: 0;
+}
+
+/* ─── 3D phones (featured mobile apps) ─── */
+
+.project-thumb-phones {
+  min-height: 340px;
+}
+.phones {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+.phone {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  width: 196px;
+  aspect-ratio: 713 / 1586;
+  margin-left: -98px;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 5px solid #1b1d24;
+  background: #000;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 30px 60px -18px rgba(0, 0, 0, 0.85);
+  transition: transform 0.7s var(--ease);
+}
+.phone img {
+  object-fit: cover;
+  object-position: top;
+}
+.phone-front {
+  z-index: 2;
+  transform: translateZ(60px) rotateX(5deg);
+}
+.phone-left {
+  transform: translate3d(-122px, 26px, -70px) rotateY(27deg) rotateX(5deg);
+}
+.phone-right {
+  transform: translate3d(122px, 26px, -70px) rotateY(-27deg) rotateX(5deg);
+}
+.project-card:hover .phone-front {
+  transform: translate3d(0, -14px, 96px) rotateX(2deg);
+}
+.project-card:hover .phone-left {
+  transform: translate3d(-160px, 12px, -40px) rotateY(18deg) rotateX(3deg);
+}
+.project-card:hover .phone-right {
+  transform: translate3d(160px, 12px, -40px) rotateY(-18deg) rotateX(3deg);
+}
+.project-card:hover .project-thumb .phone img {
+  transform: none;
+}
+@media (max-width: 480px) {
+  .phone {
+    width: 158px;
+    margin-left: -79px;
+  }
+  .phone-left {
+    transform: translate3d(-92px, 26px, -70px) rotateY(27deg) rotateX(5deg);
+  }
+  .phone-right {
+    transform: translate3d(92px, 26px, -70px) rotateY(-27deg) rotateX(5deg);
+  }
+}
+
+/* ─── JobberAI story ─── */
+
+.story-track {
+  height: 400vh;
+  margin-bottom: 80px;
+}
+.story-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 72px;
+  align-items: center;
+  padding-top: 64px;
+}
+.story-intro h3 {
+  font-size: var(--step-2);
+  line-height: 1.15;
+  text-wrap: balance;
+  margin-bottom: 14px;
+}
+.story-intro h3 span {
+  display: inline-block;
+}
+.story-intro p {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--text-dim);
+}
+.story-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 16px;
+}
+.story-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  transition: color 0.2s;
+}
+.story-links a:first-child,
+.story-links a:hover {
+  color: var(--accent);
+}
+
+.story-steps {
+  position: relative;
+  list-style: none;
+  margin: 34px 0 0;
+  padding: 0 0 0 26px;
+  /* Tall enough for any open step, so the column never shifts. */
+  min-height: 292px;
+}
+.story-steps::before,
+.story-fill {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 14px;
+  height: 212px;
+  width: 2px;
+  background: var(--border-strong);
+}
+.story-fill {
+  background: var(--accent);
+  transform-origin: 50% 0;
+}
+.story-steps button {
+  display: block;
+  width: 100%;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-body-active);
+  font-size: var(--step-0);
+  font-weight: 600;
+  color: var(--text-dim);
+  transition: color 0.25s;
+}
+.story-steps button:hover,
+.story-steps [data-state="active"] button,
+.story-steps [data-state="done"] button {
+  color: var(--text);
+}
+.story-steps [data-state="active"] button {
+  color: var(--accent);
+}
+.story-step-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.4s var(--ease),
+    opacity 0.3s;
+}
+.story-step-body p {
+  overflow: hidden;
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.92rem;
+  color: var(--text-dim);
+}
+.story-steps li {
+  transition: padding-bottom 0.4s var(--ease);
+}
+.story-steps [data-state="active"] {
+  padding-bottom: 8px;
+}
+.story-steps [data-state="active"] .story-step-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.story-stage {
+  position: relative;
+  height: 400px;
+  perspective: 1200px;
+  perspective-origin: 50% 20%;
+}
+.story-stage .story-sheet {
+  position: absolute;
+  inset: 40px 0 0;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+.story-sheet {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+.story-sheet-title {
+  padding: 13px 24px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  color: var(--accent);
+}
+.story-sheet-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 22px 24px;
+}
+.story-sheet p {
+  margin: 0;
+}
+.story-post,
+.story-mail {
+  font-size: 1.02rem;
+  line-height: 1.7;
+  max-width: 54ch;
+}
+.story-post {
+  padding-bottom: 14px;
+}
+.story-sheet mark {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.story-row {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 16px;
+}
+.story-row > span:first-child {
+  color: var(--text-dim);
+}
+.story-note {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+.story-verdict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #4ade80;
+}
+.story-approve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding-top: 10px;
+}
+.story-approve button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 128px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: calc(var(--radius) * 0.75);
+  background: #4ade80;
+  color: #06210f;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease);
+}
+.story-approve button:active {
+  transform: scale(0.96);
+}
+
+.story-plain {
+  margin-bottom: 64px;
+}
+.story-plain ol {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 36px;
+}
+.story-plain h4 {
+  font-size: var(--step-1);
+  line-height: 1.25;
+}
+.story-plain li > p {
+  margin: 8px 0 16px;
+  max-width: 60ch;
+  color: var(--text-dim);
+}
+@media (max-width: 480px) {
+  .story-row {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+  .story-sheet-title,
+  .story-sheet-body {
+    padding-inline: 18px;
+  }
+}
+
+#all-projects {
+  scroll-margin-top: 96px;
 }
 
 /* Targeting-bar filter row */

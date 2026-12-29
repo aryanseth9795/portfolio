@@ -107,7 +107,7 @@ const defaultCopy: ModeCopy = {
   },
   sections: {
     about: { eyebrow: "Background", title: "About" },
-    experience: { eyebrow: "Where I work", title: "Experience" },
+    experience: { eyebrow: "Where I've worked", title: "Experience" },
     education: { eyebrow: "Training", title: "Education" },
     skills: { eyebrow: "Toolkit", title: "Skills" },
     projects: {

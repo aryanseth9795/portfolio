@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import dynamic from "next/dynamic";
 import {
   motion,
   useMotionValue,
@@ -10,10 +11,15 @@ import {
 } from "framer-motion";
 import { personalInfo, projects, experiences } from "@/lib/data";
 import { useMode } from "@/components/mode/ModeProvider";
+import { useMedia } from "@/lib/useMedia";
+import { useHasWebGL } from "@/lib/useWebGL";
+
+const Reactor3D = dynamic(() => import("./Reactor3D"), { ssr: false });
 
 /*  ───────────────────────────────────────────────────
     Hero emblem — an original arc-reactor reticle that
-    carries the "AS" monogram.
+    carries the "AS" monogram. Rendered in 3D by Reactor3D;
+    the flat SVG below is the fallback without WebGL.
 
     Assembles ring by ring: outer scale, coil segments
     locking in one at a time, then the core ignites.
@@ -175,7 +181,61 @@ function Layer({
   );
 }
 
-export default function HeroScene({ locked = false }: { locked?: boolean }) {
+export default function HeroScene({
+  locked = false,
+  start = true,
+}: {
+  locked?: boolean;
+  /** Holds the 3D assembly until the boot or suit-up overlay has cleared. */
+  start?: boolean;
+}) {
+  const { reducedMotion } = useMode();
+  const use3D = useHasWebGL();
+  // Matches the hero's `hidden sm:block`: on phones the emblem is not shown,
+  // so it must not start a WebGL context either.
+  const roomy = useMedia("(min-width: 640px)");
+  if (!roomy) return null;
+
+  return (
+    <div
+      className="relative w-full h-full flex items-center justify-center select-none"
+      aria-hidden="true"
+    >
+      {readouts.map((r, i) => (
+        <Readout key={r.label} r={r} delay={1.6 + i * 0.12} />
+      ))}
+
+      {/* Target-lock label */}
+      <motion.div
+        className="mono"
+        initial={false}
+        animate={{ opacity: locked ? 1 : 0, y: locked ? 0 : 6 }}
+        transition={{ duration: 0.2 }}
+        style={{
+          position: "absolute",
+          bottom: -6,
+          left: 0,
+          right: 0,
+          textAlign: "center",
+          fontSize: 11,
+          letterSpacing: "0.3em",
+          color: RED,
+          whiteSpace: "nowrap",
+        }}
+      >
+        TARGET LOCKED
+      </motion.div>
+
+      {use3D ? (
+        <Reactor3D start={start} locked={locked} still={reducedMotion} />
+      ) : (
+        <EmblemSvg locked={locked} />
+      )}
+    </div>
+  );
+}
+
+function EmblemSvg({ locked }: { locked: boolean }) {
   const { reducedMotion } = useMode();
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -201,34 +261,6 @@ export default function HeroScene({ locked = false }: { locked?: boolean }) {
         };
 
   return (
-    <div
-      className="relative w-full h-full flex items-center justify-center select-none"
-      aria-hidden="true"
-    >
-      {readouts.map((r, i) => (
-        <Readout key={r.label} r={r} delay={1.6 + i * 0.12} />
-      ))}
-
-      {/* Target-lock label */}
-      <motion.div
-        className="mono"
-        initial={false}
-        animate={{ opacity: locked ? 1 : 0, y: locked ? 0 : 6 }}
-        transition={{ duration: 0.2 }}
-        style={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, calc(-50% + min(23vw, 230px)))",
-          fontSize: 11,
-          letterSpacing: "0.3em",
-          color: RED,
-          whiteSpace: "nowrap",
-        }}
-      >
-        TARGET LOCKED
-      </motion.div>
-
       <svg
         viewBox="0 0 400 400"
         style={{
@@ -451,6 +483,5 @@ export default function HeroScene({ locked = false }: { locked?: boolean }) {
           </motion.g>
         </Layer>
       </svg>
-    </div>
   );
 }

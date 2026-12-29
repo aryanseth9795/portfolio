@@ -4,7 +4,8 @@ import type { Mode } from "@/components/mode/ModeProvider";
 /**
  * Motion is part of the mode, not a global constant.
  *
- * Default mode moves a little and settles: short travel, no blur, no scale.
+ * Default mode tips upright and settles, like a card being stood up: short
+ * travel, a few degrees of turn, no blur.
  * Iron Man mode announces itself: blur-in, lateral offset, longer stagger.
  */
 
@@ -17,11 +18,13 @@ export interface MotionSet {
 
 const defaultSet: MotionSet = {
   reveal: {
-    hidden: { opacity: 0, y: 16 },
+    hidden: { opacity: 0, y: 34, rotateX: -14, transformPerspective: 900 },
     visible: (i: number = 0) => ({
       opacity: 1,
       y: 0,
-      transition: { duration: 0.5, delay: i, ease: [0.25, 0.46, 0.45, 0.94] },
+      rotateX: 0,
+      transformPerspective: 900,
+      transition: { duration: 0.7, delay: i, ease: [0.25, 0.46, 0.45, 0.94] },
     }),
   },
   stagger: {

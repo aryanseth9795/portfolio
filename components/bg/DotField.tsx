@@ -6,12 +6,15 @@ import { useMode } from "@/components/mode/ModeProvider";
 const SPACING = 42;
 const RADIUS = 190;
 
+/** How far dots spread as the surface rises under the cursor. */
+const BULGE = 0.42;
+
 /**
  * Default mode's ambient layer. Canvas2D, deliberately no WebGL — default mode
  * must reach first paint without pulling in three.js.
  *
- * A sparse dot grid sits at very low alpha; a soft spotlight follows the cursor
- * and lifts the dots within RADIUS. Colors are read from the live token values
+ * A sparse dot grid sits at very low alpha. It behaves like a soft sheet: the
+ * cursor raises a dome in it, so nearby dots spread, grow and take the accent. Colors are read from the live token values
  * so the layer tracks the theme.
  */
 export default function DotField() {
@@ -24,10 +27,13 @@ export default function DotField() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const root = document.documentElement;
     let raf = 0;
     let width = 0;
     let height = 0;
     const pointer = { x: -9999, y: -9999 };
+    // The dome trails the cursor and swells or sinks as it enters or leaves.
+    const dome = { x: 0, y: 0, height: 0 };
 
     const rgb = () => {
       const value = getComputedStyle(document.documentElement)
@@ -51,19 +57,38 @@ export default function DotField() {
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
 
+      const present = pointer.x > -9999;
+      if (present && dome.height < 0.02) {
+        dome.x = pointer.x;
+        dome.y = pointer.y;
+      }
+      if (present) {
+        dome.x += (pointer.x - dome.x) * 0.14;
+        dome.y += (pointer.y - dome.y) * 0.14;
+      }
+      dome.height += ((present ? 1 : 0) - dome.height) * 0.08;
+
       for (let x = SPACING / 2; x < width; x += SPACING) {
         for (let y = SPACING / 2; y < height; y += SPACING) {
-          const dx = x - pointer.x;
-          const dy = y - pointer.y;
+          const dx = x - dome.x;
+          const dy = y - dome.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
 
           if (dist < RADIUS) {
-            // Near the cursor: brighten toward the accent and grow slightly.
-            const t = 1 - dist / RADIUS;
-            ctx.globalAlpha = 0.06 + t * 0.5;
+            // On the dome: closer to the viewer, so spread, larger, brighter.
+            const r = dist / RADIUS;
+            const t = (1 - r * r) * dome.height;
+            const push = 1 + t * BULGE;
+            ctx.globalAlpha = 0.1 + t * 0.5;
             ctx.fillStyle = accent;
             ctx.beginPath();
-            ctx.arc(x, y, 1 + t * 1.4, 0, Math.PI * 2);
+            ctx.arc(
+              dome.x + dx * push,
+              dome.y + dy * push,
+              1 + t * 1.5,
+              0,
+              Math.PI * 2,
+            );
             ctx.fill();
           } else {
             ctx.globalAlpha = 0.1;
@@ -100,7 +125,8 @@ export default function DotField() {
       draw();
     } else {
       window.addEventListener("pointermove", onPointer);
-      window.addEventListener("pointerleave", onLeave);
+      // pointerleave never fires on window; the root element does get it.
+      root.addEventListener("pointerleave", onLeave);
       loop();
     }
 
@@ -115,7 +141,7 @@ export default function DotField() {
       window.clearInterval(tokenPoll);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("pointerleave", onLeave);
+      root.removeEventListener("pointerleave", onLeave);
     };
   }, [reducedMotion]);
 

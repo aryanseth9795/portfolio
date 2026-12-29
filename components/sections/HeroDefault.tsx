@@ -1,11 +1,19 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { Github, Linkedin, Mail, ArrowDown, Download } from "lucide-react";
 import { personalInfo, skills, experiences, stats } from "@/lib/data";
 import { useCopy } from "@/lib/copy";
 import { useMode } from "@/components/mode/ModeProvider";
 import Button from "@/components/ui/Button";
+import { useMedia } from "@/lib/useMedia";
+import { useHasWebGL } from "@/lib/useWebGL";
+
+/** Loads after the page is interactive; the text never waits for three.js. */
+const StackScene = dynamic(() => import("@/components/3d/StackScene"), {
+  ssr: false,
+});
 
 const stack = Object.values(skills).flat();
 
@@ -100,7 +108,7 @@ function CurrentlyCard() {
             boxShadow: "0 0 8px var(--accent)",
           }}
         />
-        Currently
+        Most recently
       </div>
 
       <h2
@@ -199,6 +207,8 @@ function CurrentlyCard() {
 
 export default function HeroDefault() {
   const copy = useCopy();
+  const roomy = useMedia("(min-width: 940px)");
+  const webgl = useHasWebGL();
 
   const socials = [
     { icon: Github, href: personalInfo.github, label: "GitHub" },
@@ -383,7 +393,16 @@ export default function HeroDefault() {
           </div>
 
           {/* ─── Right ─── */}
-          <CurrentlyCard />
+          {/* The 3D stack where there is room for it, the card elsewhere. CSS
+              picks the column's content, so neither flashes while loading. */}
+          <div className="hero-aside" data-webgl={webgl}>
+            <div className="hero-aside-card">
+              <CurrentlyCard />
+            </div>
+            <div className="hero-aside-stack">
+              {roomy && webgl && <StackScene />}
+            </div>
+          </div>
         </div>
       </div>
 

@@ -112,6 +112,8 @@ export interface Project {
   github: string;
   /** Omitted when no screenshot exists — the card draws a placeholder. */
   image?: string;
+  /** Real app screens (front, left, right). Shown as 3D phones when featured. */
+  screens?: [string, string, string];
 }
 
 export const projects: Project[] = [
@@ -151,7 +153,7 @@ export const projects: Project[] = [
     color: "#ffd700",
     link: "https://stocklabs.aryanseth.in",
     github: "https://github.com/aryanseth9795",
-    image: "/stocklab.png",
+    image: "/stocklab.webp",
   },
   {
     name: "ChatsUp",
@@ -163,7 +165,7 @@ export const projects: Project[] = [
     color: "#e62429",
     link: "https://chatsup.aryanseth.in",
     github: "https://github.com/aryanseth9795",
-    image: "/chatup.png",
+    image: "/chatup.webp",
   },
   {
     name: "Finzz — P2P Finance App",
@@ -182,7 +184,8 @@ export const projects: Project[] = [
     color: "#4fc3f7",
     link: "https://finzz.aryanseth.in",
     github: "https://github.com/aryanseth9795/finzz-backend",
-    image: "/finzz.png",
+    image: "/finzz.webp",
+    screens: ["/finzz-ledger.webp", "/finzz-expenses.webp", "/finzz-analytics.webp"],
   },
   {
     name: "UR Shop",
@@ -202,7 +205,7 @@ export const projects: Project[] = [
     link: "https://urshop.aryanseth.in",
     // Private repo — paid commercial engagement.
     github: "#",
-    image: "/urshop.png",
+    image: "/urshop.webp",
   },
   {
     name: "SSJ – Shri Sai Jeweller",
@@ -214,7 +217,7 @@ export const projects: Project[] = [
     color: "#ffd700",
     link: "#",
     github: "#",
-    image: "/ssj-web.png",
+    image: "/ssj-web.webp",
   },
   {
     name: "SSJ – Shri Sai Jewellers",
@@ -226,7 +229,7 @@ export const projects: Project[] = [
     color: "#ffa726",
     link: "https://ssj.aryanseth.in",
     github: "https://github.com/aryanseth9795/ssj_web",
-    image: "/ssj-web.png",
+    image: "/ssj-web.webp",
   },
   {
     name: "Stock Lab (Mobile)",
@@ -238,7 +241,7 @@ export const projects: Project[] = [
     color: "#ffd700",
     link: "https://stocklabs.aryanseth.in",
     github: "#",
-    image: "/stockPic.png",
+    image: "/stockPic.webp",
   },
   {
     name: "ChatsUp (Mobile)",
@@ -250,7 +253,7 @@ export const projects: Project[] = [
     color: "#e62429",
     link: "https://chatsup.aryanseth.in",
     github: "#",
-    image: "/image-5.png",
+    image: "/image-5.webp",
   },
   {
     name: "Asha Jeweller",
@@ -284,7 +287,7 @@ export const projects: Project[] = [
     color: "#e62429",
     link: "https://lms.aryanseth.in",
     github: "https://github.com/aryanseth9795",
-    image: "/project-2.png",
+    image: "/project-2.webp",
   },
   {
     name: "Money Manager",
@@ -296,7 +299,7 @@ export const projects: Project[] = [
     color: "#ffd700",
     link: "https://moneymanager.aryanseth.in",
     github: "https://github.com/aryanseth9795",
-    image: "/project-3.png",
+    image: "/project-3.webp",
   },
   {
     name: "News247",
@@ -308,7 +311,7 @@ export const projects: Project[] = [
     color: "#ff6b35",
     link: "https://news247.aryanseth.in",
     github: "https://github.com/aryanseth9795",
-    image: "/news247.png",
+    image: "/news247.webp",
   },
   {
     name: "Weather App",
@@ -320,7 +323,7 @@ export const projects: Project[] = [
     color: "#4fc3f7",
     link: "https://aryantechie9795.github.io/weather/",
     github: "#",
-    image: "/weather.png",
+    image: "/weather.webp",
   },
   {
     name: "Ziggy (Restaurant)",
@@ -332,7 +335,7 @@ export const projects: Project[] = [
     color: "#ffa726",
     link: "https://aryanseth9795.github.io/restro",
     github: "#",
-    image: "/restro.png",
+    image: "/restro.webp",
   },
   {
     name: "To-Do App",
@@ -344,7 +347,7 @@ export const projects: Project[] = [
     color: "#e62429",
     link: "https://aryanseth9795.github.io/To-do-List/",
     github: "#",
-    image: "/todo.png",
+    image: "/todo.webp",
   },
   {
     name: "News24x7 (Website)",
@@ -356,7 +359,7 @@ export const projects: Project[] = [
     color: "#ef5350",
     link: "https://news247.aryanseth.in",
     github: "#",
-    image: "/news247.png",
+    image: "/news247.webp",
   },
 ];
 

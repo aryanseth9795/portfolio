@@ -109,7 +109,7 @@ function Module({
         />
       </div>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, flex: 1, alignContent: "flex-start" }}>
+      <div className="panel-lift" style={{ display: "flex", flexWrap: "wrap", gap: 8, flex: 1, alignContent: "flex-start" }}>
         {list.map((skill) => (
           <SkillChip key={skill} name={skill} onActive={setActiveSkill} />
         ))}
