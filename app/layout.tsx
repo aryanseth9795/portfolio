@@ -4,7 +4,7 @@ import { fontVariables } from "@/lib/fonts";
 import ModeScript from "@/components/mode/ModeScript";
 import ModeProvider from "@/components/mode/ModeProvider";
 
-const SITE_URL = "https://aryantechie.in";
+const SITE_URL = "https://aryanseth.in";
 
 const TITLE = "Aryan Seth — Full Stack & GenAI Engineer";
 
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     // Identity
     "Aryan Seth",
     "Aryan Seth portfolio",
-    "aryantechie",
+    "aryanseth",
     // Roles he is searchable for
     "Full Stack Engineer",
     "GenAI Engineer",
