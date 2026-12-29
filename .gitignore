@@ -42,6 +42,7 @@ next-env.d.ts
 # local AI-assistant output — never publish
 /Claude outputs/
 /.claude/
+/docs/superpowers/
 
 # local video renders (large, not used by the site)
 /story-*.mp4
